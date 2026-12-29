@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MUHIB Attendance</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#f1f4f9;color:#172033}
+header{background:#12233f;text-align:center;padding:24px 12px}
+header h1{display:inline-block;margin:0;padding:4px 28px;background:#ffd43b;color:#12233f;border-radius:10px;font-size:clamp(2.4rem,10vw,4rem);letter-spacing:.15em}
+.owner{display:table;margin:14px auto 0;border:2px solid #ffd43b;color:#ffd43b;padding:7px 16px;border-radius:30px;font-weight:700}
+nav{display:flex;justify-content:center;gap:8px;padding:12px;flex-wrap:wrap}
+main{max-width:920px;margin:auto;padding:0 12px 40px}
+.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #0001}
+h2{margin:0 0 12px;font-size:1.15rem}
+label{display:block;font-weight:600;font-size:.9rem;margin-bottom:10px}
+input,select{display:block;width:100%;padding:10px;margin-top:4px;border:1px solid #c5cedd;border-radius:8px;font:inherit;background:#fff}
+button{padding:10px 16px;border:0;border-radius:8px;background:#1d4ed8;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button.alt{background:#dbe3f0;color:#172033}button.go{background:#15803d}button.stop,button.del{background:#b91c1c}
+button.on{background:#ffd43b;color:#12233f}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>label{flex:1 1 150px}.row>button{margin-bottom:10px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem;white-space:nowrap}
+th,td{padding:8px;border-bottom:1px solid #e3e8f1;text-align:left}
+#msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#12233f;color:#fff;padding:12px 18px;border-radius:10px;width:max-content;max-width:92%;display:none;z-index:2}
+[hidden]{display:none!important}
+.note{font-size:.85rem;color:#566075}
+
+/* 3D look */
+body{min-height:100vh;background:linear-gradient(160deg,#0b1026,#1b2a5c 55%,#3b1d60) fixed;color:#172033}
+header{background:none;perspective:700px;padding-top:34px}
+#hero{transform-style:preserve-3d;transition:transform .15s ease-out}
+header h1{transform:translateZ(40px);text-shadow:0 1px 0 #b88a00,0 2px 0 #a67c00,0 3px 0 #946f00,0 4px 0 #826100;color:#fff8d6;background:linear-gradient(145deg,#ffe066,#f08c00);box-shadow:0 10px 0 #9a5b00,0 24px 34px #0008}
+.owner{background:#12233f;box-shadow:0 6px 0 #a67c00,0 14px 22px #0007;transform:translateZ(20px)}
+main{perspective:1200px;position:relative}
+.card{background:linear-gradient(160deg,#fff,#e8edfa);box-shadow:0 8px 0 #7f8bb5,0 20px 35px #0007;margin-bottom:26px;animation:rise .7s ease-out both}
+@keyframes rise{from{opacity:0;transform:rotateX(25deg) translateY(30px)}}
+button{box-shadow:0 5px 0 #0006;transition:transform .08s,box-shadow .08s;margin-bottom:5px}
+button:hover{filter:brightness(1.1)}button:active{transform:translateY(4px);box-shadow:0 1px 0 #0006}
+input,select{box-shadow:inset 0 3px 6px #0002}
+.scene{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;perspective:800px}
+.cube{position:absolute;width:60px;height:60px;transform-style:preserve-3d;animation:spin 18s linear infinite}
+.cube i{position:absolute;inset:0;border:2px solid #ffd43b88;background:#6c8cff22}
+.cube i:nth-child(1){transform:translateZ(30px)}.cube i:nth-child(2){transform:rotateY(180deg) translateZ(30px)}
+.cube i:nth-child(3){transform:rotateY(90deg) translateZ(30px)}.cube i:nth-child(4){transform:rotateY(-90deg) translateZ(30px)}
+.cube i:nth-child(5){transform:rotateX(90deg) translateZ(30px)}.cube i:nth-child(6){transform:rotateX(-90deg) translateZ(30px)}
+@keyframes spin{to{transform:rotateX(360deg) rotateY(720deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true"><div class="cube" style="left:6%;top:14%;animation-duration:18s"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="cube" style="left:82%;top:9%;animation-duration:24s"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="cube" style="left:12%;top:70%;animation-duration:28s"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="cube" style="left:76%;top:62%;animation-duration:20s"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="cube" style="left:46%;top:88%;animation-duration:32s"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<header><div id="hero"><h1>MUHIB</h1><div class="owner">Owner of Company: MUHIB</div></div></header>
+<nav>
+<button type="button" data-tab="mark" class="on">Attendance</button>
+<button type="button" data-tab="mine" class="alt">My Record</button>
+<button type="button" data-tab="admin" class="alt">Admin</button>
+</nav>
+<main>
+
+<section id="mark">
+<form class="card" id="markForm">
+<h2>Mark Attendance</h2>
+<p id="clock" class="note"></p>
+<label>Name<input name="name" required autocomplete="off"></label>
+<label>Employee ID<input name="id" required autocomplete="off"></label>
+<label>Password<input name="pw" type="password" required autocomplete="off"></label>
+<div class="row"><button class="go" value="start">Work Start</button><button class="stop" value="end">Work End</button></div>
+</form>
+<div class="card" id="result" hidden></div>
+</section>
+
+<section id="mine" hidden>
+<form class="card" id="mineForm">
+<h2>My Attendance Record</h2>
+<div class="row">
+<label>Name<input name="name" required autocomplete="off"></label>
+<label>Employee ID<input name="id" required autocomplete="off"></label>
+<label>Password<input name="pw" type="password" required autocomplete="off"></label>
+<button>Show</button>
+</div>
+<div id="mineOut"></div>
+</form>
+</section>
+
+<section id="admin" hidden>
+<form class="card" id="loginForm">
+<h2 id="loginTitle">Admin Login</h2>
+<label>Admin password<input name="pw" type="password" required></label>
+<label id="pw2" hidden>Type it again<input name="pw2" type="password"></label>
+<button>Continue</button>
+</form>
+
+<div id="panel" hidden>
+<div class="row"><button type="button" class="alt" id="logout">Log out</button></div>
+
+<form class="card" id="empForm">
+<h2>Add / Update Employee</h2>
+<div class="row">
+<label>Name<input name="name" required autocomplete="off"></label>
+<label>Employee ID<input name="id" required autocomplete="off"></label>
+<label>Password<input name="pw" required autocomplete="off"></label>
+</div>
+<div class="row"><button>Save employee</button><button type="reset" class="alt">Clear</button></div>
+</form>
+
+<div class="card"><h2>Today's Attendance</h2><div class="scroll" id="today"></div></div>
+
+<div class="card"><h2>All Employees</h2><div class="scroll" id="empList"></div></div>
+
+<div class="card">
+<h2>Attendance Records</h2>
+<div class="row">
+<label>Employee<select id="fEmp"></select></label>
+<label>Show<select id="fMode"><option value="all">All dates</option><option value="day">One day</option><option value="range">Several days (range)</option><option value="month">One month</option></select></label>
+<label data-m="day">Date<input type="date" id="fDay"></label>
+<label data-m="range">From<input type="date" id="fFrom"></label>
+<label data-m="range">To<input type="date" id="fTo"></label>
+<label data-m="month">Month<input type="month" id="fMonth"></label>
+</div>
+<p><b id="total"></b></p>
+<div class="scroll" id="recList"></div>
+<p class="row"><button type="button" class="del" id="delRecs">Delete the records shown</button><button type="button" class="alt" id="csv">Download CSV</button></p>
+</div>
+
+<form class="card" id="pwForm">
+<h2>Change Admin Password</h2>
+<div class="row"><label>New password<input name="pw" type="password" required minlength="4"></label><button>Change</button></div>
+</form>
+
+<div class="card">
+<h2>Backup</h2>
+<p class="note">All data is stored only in this browser. Download a backup regularly. The backup file contains passwords, so keep it private.</p>
+<div class="row"><button type="button" id="backup">Download backup</button><label>Restore from backup<input type="file" id="restore" accept=".json"></label></div>
+</div>
+</div>
+</section>
+</main>
+<div id="msg" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let db, data={admin:null,employees:[],records:[]}, isAdmin=false;
+
+const openDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('muhib',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+// Read, change and save in one transaction so two open tabs cannot overwrite each other.
+function update(change){return new Promise((ok,no)=>{
+  const t=db.transaction('s',change?'readwrite':'readonly'), s=t.objectStore('s'), g=s.get('data');let out,next;
+  g.onsuccess=()=>{next=g.result||{admin:null,employees:[],records:[]};if(change){out=change(next);s.put(next,'data')}};
+  t.oncomplete=()=>{data=next;ok(out)};t.onerror=t.onabort=()=>no(t.error);
+})}
+
+const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pad=n=>String(n).padStart(2,'0');
+const day=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const time=ms=>ms?new Date(ms).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'-';
+const mins=r=>r.end?Math.max(0,Math.floor((r.end-r.start)/60000)):0;
+const dur=m=>Math.floor(m/60)+' h '+m%60+' min';
+let timer;
+function say(text){const m=$('#msg');m.textContent=text;m.style.display='block';clearTimeout(timer);timer=setTimeout(()=>m.style.display='none',4500)}
+
+const norm=v=>String(v).trim().replace(/\s+/g,' ').toLowerCase();
+const byId=id=>data.employees.find(e=>norm(e.id)===norm(id));
+const find=f=>{const e=byId(f.elements.namedItem('id').value);return e&&norm(e.name)===norm(f.elements.namedItem('name').value)&&e.pw.trim()===f.pw.value.trim()?e:undefined};
+function why(f){
+  if(!data.employees.length)return 'No employee is saved in this browser yet. Log in as Admin and add the employee first.';
+  const e=byId(f.elements.namedItem('id').value);
+  if(!e)return 'This Employee ID is not saved. Check the ID in the Admin list.';
+  if(norm(e.name)!==norm(f.elements.namedItem('name').value))return 'The Name does not match this ID. Check the Admin list.';
+  return 'Wrong password.';
+}
+
+function table(list,admin){
+  if(!list.length)return '<p class="note">No records.</p>';
+  return '<table><tr><th>Date</th>'+(admin?'<th>Name (ID)</th>':'')+'<th>Arrival (Work Start)</th><th>Leaving (Work End)</th><th>Total</th></tr>'+
+  [...list].sort((a,b)=>b.start-a.start).map(r=>`<tr><td>${day(r.start)}</td>${admin?`<td>${esc(r.name)} (${esc(r.emp)})</td>`:''}<td>${time(r.start)}</td><td>${time(r.end)}${r.end&&day(r.end)!==day(r.start)?' (next day)':''}</td><td>${r.end?dur(mins(r)):Date.now()-r.start<72e6?'Working':'End missing'}</td></tr>`).join('')+'</table>';
+}
+let hide;
+function showResult(r){
+  const box=$('#result');box.hidden=false;
+  box.innerHTML=`<h2>${esc(r.name)} (${esc(r.emp)})</h2><p>Arrival time: <b>${time(r.start)}</b></p><p>Leaving time: <b>${r.end?time(r.end):'Still working'}</b></p><p>Total work: <b>${r.end?dur(mins(r)):'Counted when you press Work End'}</b></p>`;
+  clearTimeout(hide);hide=setTimeout(()=>box.hidden=true,20000);
+}
+function renderToday(){
+  if(!isAdmin)return;
+  const now=Date.now(), t=day(now);
+  $('#today').innerHTML=data.employees.length?'<table><tr><th>Name (ID)</th><th>Arrival time</th><th>Leaving time</th><th>Total work</th><th>Status</th></tr>'+data.employees.map(e=>{
+    const l=data.records.filter(r=>r.emp===e.id&&(day(r.start)===t||(!r.end&&now-r.start<72e6))).sort((a,b)=>a.start-b.start), last=l[l.length-1];
+    const total=l.reduce((n,r)=>n+(r.end?mins(r):now-r.start<72e6?Math.floor((now-r.start)/60000):0),0);
+    return `<tr><td>${esc(e.name)} (${esc(e.id)})</td><td>${last?time(l[0].start):'-'}</td><td>${last?time(last.end):'-'}</td><td>${last?dur(total):'-'}</td><td>${!last?'Not arrived':last.end?'Left':'Working'}</td></tr>`;
+  }).join('')+'</table>':'<p class="note">No employees yet.</p>';
+}
+function filtered(){
+  const emp=$('#fEmp').value, mode=$('#fMode').value;
+  return data.records.filter(r=>{
+    const d=day(r.start);
+    if(emp&&r.emp!==emp)return false;
+    if(mode==='day')return d===$('#fDay').value;
+    if(mode==='month')return d.slice(0,7)===$('#fMonth').value;
+    if(mode==='range'){const a=$('#fFrom').value,b=$('#fTo').value;return !!a&&!!b&&d>=a&&d<=b}
+    return true;
+  });
+}
+function render(){
+  $('#loginTitle').textContent=data.admin?'Admin Login':'Create your Admin password';
+  $('#pw2').hidden=!!data.admin;
+  $('#loginForm').hidden=isAdmin;$('#panel').hidden=!isAdmin;
+  $$('[data-m]').forEach(l=>l.hidden=l.dataset.m!==$('#fMode').value);
+  if(!isAdmin){$('#empList').innerHTML=$('#recList').innerHTML=$('#today').innerHTML='';return}
+  renderToday();
+  $('#empList').innerHTML=data.employees.length?'<table><tr><th>Name</th><th>ID</th><th>Password</th><th></th></tr>'+data.employees.map(e=>`<tr><td>${esc(e.name)}</td><td>${esc(e.id)}</td><td>${esc(e.pw)}</td><td><button type="button" class="alt" data-edit="${esc(e.id)}">Edit</button> <button type="button" class="del" data-remove="${esc(e.id)}">Delete</button></td></tr>`).join('')+'</table>':'<p class="note">No employees yet.</p>';
+  const sel=$('#fEmp'), keep=sel.value, people=new Map(data.records.map(r=>[r.emp,r.name]));
+  data.employees.forEach(e=>people.set(e.id,e.name));
+  sel.innerHTML='<option value="">All employees</option>'+[...people].map(([id,n])=>`<option value="${esc(id)}">${esc(n)} (${esc(id)})</option>`).join('');
+  sel.value=people.has(keep)?keep:'';
+  const list=filtered();
+  $('#recList').innerHTML=table(list,true);
+  $('#total').textContent='Total worked: '+dur(list.reduce((s,r)=>s+mins(r),0))+' ('+list.length+' records)';
+}
+
+$$('[data-tab]').forEach(b=>b.onclick=async()=>{
+  $$('[data-tab]').forEach(x=>x.className=x===b?'on':'alt');
+  $$('main>section').forEach(s=>s.hidden=s.id!==b.dataset.tab);
+  if(b.dataset.tab!=='admin')isAdmin=false;
+  $('#result').hidden=true;$('#mineForm').reset();$('#mineOut').innerHTML='';
+  await update();render();
+});
+
+let busy=false;
+$('#markForm').onsubmit=async e=>{
+  e.preventDefault();if(busy)return;busy=true;
+  const f=e.target, action=e.submitter?.value;
+  try{
+    if(!action)return;
+    let shown=null;$('#result').hidden=true;
+    const text=await update(d=>{
+      data=d;const emp=find(f);
+      if(!emp)return null;
+      const now=Date.now(), open=d.records.find(r=>r.emp===emp.id&&!r.end&&now-r.start<72e6);
+      if(action==='start'){
+        if(open)return 'You already started at '+time(open.start)+'. Press Work End when you finish.';
+        d.records.push({emp:emp.id,name:emp.name,start:now,end:null});
+        shown=d.records[d.records.length-1];
+        return 'OK|'+emp.name+', work started at '+time(now);
+      }
+      if(!open)return 'No open shift found. Press Work Start first.';
+      open.end=now;shown=open;
+      return 'OK|'+emp.name+', work ended. Total: '+dur(mins(open));
+    });
+    if(!text)say(why(f));
+    else{if(text.startsWith('OK|')){f.reset();showResult(shown)}say(text.replace('OK|',''))}
+  }catch(err){say('Not saved: '+err.message)}finally{busy=false}
+};
+
+$('#mineForm').onsubmit=async e=>{
+  e.preventDefault();await update();
+  const emp=find(e.target);
+  if(!emp){$('#mineOut').innerHTML='';return say(why(e.target))}
+  const list=data.records.filter(r=>r.emp===emp.id);
+  $('#mineOut').innerHTML=`<p><b>Total worked: ${dur(list.reduce((s,r)=>s+mins(r),0))}</b></p><div class="scroll">${table(list)}</div>`;
+};
+
+$('#loginForm').onsubmit=async e=>{
+  e.preventDefault();const f=e.target;await update();
+  if(!data.admin){
+    if(f.pw.value.length<4)return say('Use at least 4 characters.');
+    if(f.pw.value!==f.pw2.value)return say('The two passwords do not match.');
+    await update(d=>{d.admin=d.admin||f.pw.value});
+  }
+  if(f.pw.value!==data.admin)return say('Wrong admin password.');
+  isAdmin=true;f.reset();render();
+};
+$('#logout').onclick=()=>{isAdmin=false;$('#empForm').reset();editing=null;render()};
+
+let editing=null;
+$('#empForm').addEventListener('reset',e=>{editing=null;e.target.id.readOnly=false});
+$('#empForm').onsubmit=async e=>{
+  e.preventDefault();const f=e.target;
+  try{
+    const id=f.elements.namedItem('id').value.trim(), name=f.elements.namedItem('name').value.trim(), pw=f.pw.value;
+    if(!id||!name)return say('Name and ID are required.');
+    const error=await update(d=>{
+      const old=d.employees.find(x=>x.id.toLowerCase()===id.toLowerCase());
+      if(old&&editing!==old.id)return 'This ID is already used. Press Edit to change that employee.';
+      // An old ID that still has records must not pass them to a different person.
+      if(!old&&d.records.some(r=>r.emp===id&&r.name!==name))return 'This ID has records of another person. Use a new ID.';
+      if(old){old.name=name;old.pw=pw;d.records.forEach(r=>{if(r.emp===id)r.name=name})}
+      else d.employees.push({id,name,pw});
+    });
+    if(error)return say(error);
+    f.reset();render();say('Employee saved.');
+  }catch(err){say('Not saved: '+err.message)}
+};
+$('#empList').onclick=async e=>{
+  const {edit,remove}=e.target.dataset;
+  if(edit){
+    const x=data.employees.find(v=>v.id===edit), f=$('#empForm');f.reset();editing=edit;
+    f.elements.namedItem('name').value=x.name;f.elements.namedItem('id').value=x.id;f.elements.namedItem('id').readOnly=true;f.pw.value=x.pw;f.scrollIntoView();
+  }
+  if(remove&&confirm('Delete this employee? Attendance records are kept until you delete them.')){
+    await update(d=>{d.employees=d.employees.filter(v=>v.id!==remove)});$('#empForm').reset();render();
+  }
+};
+
+['fEmp','fMode','fDay','fFrom','fTo','fMonth'].forEach(id=>$('#'+id).onchange=async()=>{await update();render()});
+$('#delRecs').onclick=async()=>{
+  const gone=new Set(filtered().map(r=>r.emp+'|'+r.start));
+  if(!gone.size)return say('No records to delete.');
+  if(!confirm('Permanently delete '+gone.size+' record(s)?'))return;
+  await update(d=>{d.records=d.records.filter(r=>!gone.has(r.emp+'|'+r.start))});render();say('Deleted.');
+};
+$('#pwForm').onsubmit=async e=>{e.preventDefault();const v=e.target.pw.value;await update(d=>{d.admin=v});e.target.reset();say('Admin password changed.')};
+
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove()}
+$('#backup').onclick=async()=>{await update();download('muhib-backup-'+day(Date.now())+'.json',JSON.stringify(data),'application/json')};
+$('#csv').onclick=()=>{
+  const q=v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+  const rows=[['Date','Name','ID','Work Start','Work End','Total minutes'],...filtered().map(r=>[day(r.start),r.name,r.emp,time(r.start),time(r.end),r.end?mins(r):''])];
+  download('muhib-attendance.csv','\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv');
+};
+$('#restore').onchange=async e=>{
+  const input=e.target;
+  try{
+    const b=JSON.parse(await input.files[0].text());
+    if(!b.admin||!Array.isArray(b.employees)||!Array.isArray(b.records))throw new Error('Not a backup file.');
+    if(confirm('Replace ALL current data with this backup?')){
+      await update(d=>{Object.assign(d,{admin:b.admin,employees:b.employees,records:b.records})});render();say('Backup restored.');
+    }
+  }catch(err){say('Restore failed: '+err.message)}
+  input.value='';
+};
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)addEventListener('pointermove',e=>{$('#hero').style.transform=`rotateY(${(e.clientX/innerWidth-.5)*24}deg) rotateX(${(.3-e.clientY/innerHeight)*16}deg)`});
+setInterval(async()=>{if(isAdmin){await update();renderToday()}},30000);
+setInterval(()=>$('#clock').textContent=new Date().toLocaleString(),1000);
+openDB().then(async x=>{db=x;await update();render()}).catch(()=>say('This browser is blocking storage. Open the file in Chrome, not in private mode.'));
+</script>
+</body>
+</html>
